@@ -1,3 +1,39 @@
+# RESULTS
+
+## CORRECTION (Dec 24): the "classical certificate is unsafe" result is retracted
+
+Two mistakes of mine, found by checking against OpenIBR's own controller code in EMT:
+
+1. **Wrong rotor power in the reduced model (`openibr_smib.py`, v1).** `machine_model_A.c` computes the rotor's electrical
+   power as `power_analyzer(v_ac, i_ref)`, from the machine's own current reference BEFORE `current_limiting_A` scales
+   it. v1 scaled the rotor's power by the limiter. `openibr_smib_v2.py` fixes it.
+2. **No basin check in the certificate.** The energy test never required the clearing angle to be below the unstable
+   equilibrium; with low inertia and long faults the rotor had already slipped during the fault and the `-P0*delta`
+   term made that state look low-energy. Fixed in `openibr_smib_v2.certify_classical`.
+
+After both fixes:
+
+| settings | v2 ride-through | certified | certified but failed |
+|---|---|---|---|
+| C-library defaults | 746 / 810 | 737 | **0** |
+| BESS plant | 781 / 810 | 734 | **0** |
+| PV_GFM plant | 568 / 810 | 540 | **0** |
+| SST plant | 637 / 810 | 620 | **0** |
+
+EMT check (`emt/`): OpenIBR's controller DLL run in OpenIBR's own `ieee_cigre_dll` test harness (80 kHz converter +
+network), with a small env-variable patch (`emt/openibr_harness_env.patch`) for scripted sweeps. Default DLL settings
+(H 2.5, D 2, kDroop 1, Xs 0.3, I_limit 1.6), grid EMF sag to 0 / 0.3 / 0.5 pu for 0.1 to 0.5 s, P 0.5 / 0.8 / 1.0, SCR
+5 / 3 / 2: **all 108 ride through** (largest swing 73 deg). v2 agrees on 106 / 108 (v1: 94). PV_GFM-plant settings:
+the 26 EMT pole slips were all cases that slipped during the fault (the basin bug), and they still slip with the
+limit raised to 10 pu, so the limiter is not involved. BESS-plant settings mapped this way (Xs = 0.1) are unstable in
+the harness with no fault at SCR 15 and 5, so that mapping is not a valid plant model and those runs are discarded.
+
+Everything below this section is the original log, kept for the record; its "unsound" counts and the limiter
+explanation are wrong. `limiter_cert.py` was built on the wrong model and is obsolete. `small_signal.py` (OpenIBR #24)
+is unaffected: it is a linearization with no limiter or certificate involved.
+
+---
+
 # Results so far (Dec 22, 2026)
 
 Model: a reduced phasor version of OpenIBR's `machine_model_A` (virtual rotor, damper with washout, droop governor,

@@ -1,0 +1,116 @@
+diff --git a/ieee_cigre_dll/gfm_battery_app.c b/ieee_cigre_dll/gfm_battery_app.c
+index 094b636..2004fa4 100644
+--- a/ieee_cigre_dll/gfm_battery_app.c
++++ b/ieee_cigre_dll/gfm_battery_app.c
+@@ -24,8 +24,11 @@
+ // helpers
+ #include <stdint.h>
+ 
++#include <stdlib.h>
++static double hf_envd(const char *k, double d) { const char *v = getenv(k); return v ? atof(v) : d; }
+ void app_task_init(double H, double D, double kDroop)
+ {
++	H = hf_envd("HF_H", H); D = hf_envd("HF_D", D); kDroop = hf_envd("HF_KDROOP", kDroop);
+ 	// ac checks config
+ 	set_acChecks_GENERAL_CFG_VllRated(VLL_RATED);
+ 	set_acChecks_QUALIFY_CFG_tRequalify(2);	// make it start quick
+@@ -43,6 +46,7 @@ void app_task_init(double H, double D, double kDroop)
+ 	set_machineModel_MECHANICAL_CFG_InertialConstant(H);
+ 	set_machineModel_MECHANICAL_CFG_kDroop(kDroop);
+ 	set_machineModel_MECHANICAL_CFG_kDamper(D);
++	if (getenv("HF_XS")) set_machineModel_ELECTRICAL_CFG_Xs((float)hf_envd("HF_XS", 0.3));
+     machineModel_update_derived_config();
+ 
+     // current limiting config
+@@ -138,7 +142,7 @@ void app_task_5kHz(double v_bridge[3], bool* pwm_enable, // outputs
+ 		currentLimiting_IN.osc[i] = acMonitor_OUT.pll_osc[i];
+ 		currentLimiting_IN.i_ref[i] = currentSource_OUT.i_ref[i] + machineModel_OUT.i_ref[i] - powerLimiter_OUT.i_excess[i];
+ 	}
+-	currentLimiting_IN.I_limit = I_RATED * I_LIMIT_PU;
++	currentLimiting_IN.I_limit = I_RATED * hf_envd("HF_ILIM", I_LIMIT_PU);
+ 	currentLimiting_5kHz(200e-6f);
+ 
+ 	// circuit controls (current controller)
+diff --git a/ieee_cigre_dll/test_harness/ac_network.c b/ieee_cigre_dll/test_harness/ac_network.c
+index 61e1d4b..b5ab86e 100644
+--- a/ieee_cigre_dll/test_harness/ac_network.c
++++ b/ieee_cigre_dll/test_harness/ac_network.c
+@@ -3,6 +3,10 @@
+ 
+ #include <math.h>
+ #include <stdbool.h>
++#include <stdlib.h>
++static double hf_env(const char *k, double d) { const char *v = getenv(k); return v ? atof(v) : d; }
++/* HF_SWEEP=1: single grid source at HF_SCR, grid EMF sags to HF_VF pu from HF_T0 for HF_TF s (no shunt fault). */
++static int hf_on(void) { return hf_env("HF_SWEEP", 0.0) > 0.5; }
+ 
+ #ifndef M_PI
+ #define M_PI 3.14159265358979323846
+@@ -49,20 +53,20 @@ static const double MASK_3PHG[3] = { 1.0, 1.0, 1.0 }; /* all phases */
+  * Note: a weak grid (SCR ~1-2) combined with this controller's current
+  * limiter can produce a sustained oscillation rather than settling. */
+ 
+-static double scenario_vll(double t) { (void)t; return VLL_NOM; }
++static double scenario_vll(double t) { if (hf_on()) { double t0 = hf_env("HF_T0", 2.0), tf = hf_env("HF_TF", 0.1); return (t >= t0 && t < t0 + tf) ? hf_env("HF_VF", 0.0) * VLL_NOM : VLL_NOM; } return VLL_NOM; }
+ static double scenario_f(double t)   { (void)t; return F_NOM; }
+ 
+-static double scenario_SCR1(double t)     { (void)t; return 1.0; }
+-static bool   scenario_connect1(double t) { (void)t; return t<25.0; }
++static double scenario_SCR1(double t)     { (void)t; return hf_on() ? hf_env("HF_SCR", 5.0) : 1.0; }
++static bool   scenario_connect1(double t) { (void)t; return hf_on() ? true : t<25.0; }
+ static double scenario_SCR2(double t)     { (void)t; return 1.5; }
+-static bool   scenario_connect2(double t) { (void)t; return t<15.0; }
+-
+-static bool scenario_LL_soft_fault(double t)     { return (t >= 5.0 && t < 5.2) || (t >= 17.0 && t < 17.2); }
+-static bool scenario_LL_hard_fault(double t)     { return (t >= 6.0 && t < 6.2) || (t >= 18.0 && t < 18.2); }
+-static bool scenario_fault_1PHG(double t)        { return (t >= 7.0 && t < 7.2) || (t >= 19.0 && t < 19.2); }
+-static bool scenario_fault_2PHG(double t)        { return (t >= 8.0 && t < 8.2) || (t >= 20.0 && t < 20.2); }
+-static bool scenario_fault_3PHG_soft(double t)   { return (t >= 9.0 && t < 9.2) || (t >= 21.0 && t < 21.2); }
+-static bool scenario_fault_3PHG_bolted(double t) { return (t >= 10.0 && t < 10.2) || (t >= 22.0 && t < 22.2); }
++static bool   scenario_connect2(double t) { (void)t; return hf_on() ? false : t<15.0; }
++
++static bool scenario_LL_soft_fault(double t)     { return !hf_on() && ((t >= 5.0 && t < 5.2) || (t >= 17.0 && t < 17.2)); }
++static bool scenario_LL_hard_fault(double t)     { return !hf_on() && ((t >= 6.0 && t < 6.2) || (t >= 18.0 && t < 18.2)); }
++static bool scenario_fault_1PHG(double t)        { return !hf_on() && ((t >= 7.0 && t < 7.2) || (t >= 19.0 && t < 19.2)); }
++static bool scenario_fault_2PHG(double t)        { return !hf_on() && ((t >= 8.0 && t < 8.2) || (t >= 20.0 && t < 20.2)); }
++static bool scenario_fault_3PHG_soft(double t)   { return !hf_on() && ((t >= 9.0 && t < 9.2) || (t >= 21.0 && t < 21.2)); }
++static bool scenario_fault_3PHG_bolted(double t) { return !hf_on() && ((t >= 10.0 && t < 10.2) || (t >= 22.0 && t < 22.2)); }
+ 
+ /* Sums the six fault types into a per-phase Norton current injection,
+  * evaluated against the previous step's PCC voltage (v). i_rl is the
+diff --git a/ieee_cigre_dll/test_harness/inverter_requests.c b/ieee_cigre_dll/test_harness/inverter_requests.c
+index aa334a6..429429a 100644
+--- a/ieee_cigre_dll/test_harness/inverter_requests.c
++++ b/ieee_cigre_dll/test_harness/inverter_requests.c
+@@ -1,4 +1,6 @@
+ #include "inverter_requests.h"
++#include <stdlib.h>
++static double hf_env(const char *k, double d) { const char *v = getenv(k); return v ? atof(v) : d; }
+ 
+ InverterRequests inverter_requests(double t)
+ {
+@@ -11,7 +13,8 @@ InverterRequests inverter_requests(double t)
+      * t=26s, then reverse to -500 kW after t=28s to exercise power-flow
+      * reversal, zero otherwise. */
+     r.enable     = 1.0;
+-    r.P_request  = (t>3.0  && t<26.0 ? 500e3 : 0.0) + (t>28.0 ? -500e3 : 0.0);
++    if (hf_env("HF_SWEEP", 0.0) > 0.5) r.P_request = (t > 0.5 ? hf_env("HF_P", 1.0) * 1.0e6 : 0.0);
++    else r.P_request  = (t>3.0  && t<26.0 ? 500e3 : 0.0) + (t>28.0 ? -500e3 : 0.0);
+     r.Q_request  = 0.0;
+     r.P_lim_high = 1.0e6;
+     r.P_lim_low  = -1.0e6;
+diff --git a/ieee_cigre_dll/test_harness/test_harness.c b/ieee_cigre_dll/test_harness/test_harness.c
+index 3dccde4..739d90f 100644
+--- a/ieee_cigre_dll/test_harness/test_harness.c
++++ b/ieee_cigre_dll/test_harness/test_harness.c
+@@ -33,7 +33,9 @@
+ #include "converter_sim.h"
+ #include "inverter_requests.h"
+ 
+-#define TEST_DURATION 30.0
++#include <stdlib.h>
++static double hf_env(const char *k, double d) { const char *v = getenv(k); return v ? atof(v) : d; }
++#define TEST_DURATION (hf_env("HF_T", 30.0))
+ 
+ /* The DLL is called at its own 5kHz control rate. The network/converter
+  * circuit sims need a much finer step to resolve their fast dynamics, so

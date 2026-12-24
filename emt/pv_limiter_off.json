@@ -1,0 +1,236 @@
+[
+ {
+  "P": 0.5,
+  "SCR": 1.5,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 428.9964151706944
+ },
+ {
+  "P": 0.5,
+  "SCR": 1.5,
+  "VF": 0.1,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 425.2562046580094
+ },
+ {
+  "P": 0.5,
+  "SCR": 1.2,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 467.84707391047885
+ },
+ {
+  "P": 0.5,
+  "SCR": 1.2,
+  "VF": 0.1,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 461.2723703692444
+ },
+ {
+  "P": 0.5,
+  "SCR": 1.2,
+  "VF": 0.2,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 445.6411002258595
+ },
+ {
+  "P": 0.8,
+  "SCR": 3.0,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 405.7718135426852
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.0,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9377.71369818886
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9446.288825736545
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.1,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9225.29983668043
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.1,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9507.455470228833
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.2,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9506.76019022154
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.3,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9392.334068815004
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.5,
+  "VF": 0.4,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9017.953921708344
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.0,
+  "TF": 0.2,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9678.191457190736
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.0,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10001.293385423927
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10158.344607825471
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.1,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9938.742608116827
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.1,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10144.570836652116
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.2,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9847.575659661723
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.2,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10129.688730873866
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.3,
+  "TF": 0.3,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9699.373612473773
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.3,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10096.771193105928
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.4,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 10011.6746618389
+ },
+ {
+  "P": 0.8,
+  "SCR": 1.2,
+  "VF": 0.5,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 9824.820730747622
+ },
+ {
+  "P": 1.0,
+  "SCR": 3.0,
+  "VF": 0.0,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 408.6058240741049
+ },
+ {
+  "P": 1.0,
+  "SCR": 3.0,
+  "VF": 0.1,
+  "TF": 0.5,
+  "slipped_lim": true,
+  "slipped_nolim": true,
+  "swing_nolim": 405.8415643492477
+ }
+]
