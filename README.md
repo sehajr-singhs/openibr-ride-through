@@ -1,6 +1,6 @@
-# holdfast-gfm
+# openibr-ride-through
 
-Certified fault ride-through for grid-forming inverters, built on Heron Power's open
+Ride-through and stability checks on Heron Power's open
 [OpenIBR](https://github.com/HeronPower/OpenIBR) controller.
 
 Status: research code. Everything here is a reduced phasor model, not an EMT simulation.
